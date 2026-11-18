@@ -387,7 +387,9 @@ run_mr <- function(stu, out, gene, dat) {
         res,
         outcome = out,
         gene.exposure = gene,
-        study = stu
+        study = stu,
+        F = F_stat,
+        r2 = r2
       )
 
     ## Run MR IVW accounting for LD if N SNPs > 1
@@ -396,6 +398,14 @@ run_mr <- function(stu, out, gene, dat) {
     print("Running IVW")
     df2 <- dat_to_MRInput_me(df, get_correlation = TRUE)
     if(!is.null(df2[[1]])) {
+      df2_snps <- df2[[1]]@snps
+      df_2 <- dplyr::filter( # calculate r2 and F-stat for the SNPs that were 
+        df,                  # successfully harmonised with the LD matrix
+        .data$SNP %in% df2_snps
+      )
+      r2 <- sum(df_2$info.exposure)
+      F_stat <- mean(df_2$F)
+
       res <- MendelianRandomization::mr_ivw(df2[[1]])
       res2 <- data.frame(
         study = stu,
@@ -424,7 +434,9 @@ run_mr <- function(stu, out, gene, dat) {
         mutate(
           outcome = out,
           exposure = gene,
-          study = stu
+          study = stu,
+          F = F_stat,
+          r2 = r2
         ) %>% select(-c("id.exposure", "id.outcome"))
     }
   }
