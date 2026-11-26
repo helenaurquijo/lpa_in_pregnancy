@@ -16,7 +16,6 @@ print(Sys.time())
 ## Initialise renv
 source("renv/activate.R")
 
-library(biomaRt)
 library(data.table)
 library(dplyr)
 library(readxl)
@@ -33,19 +32,18 @@ projectdir <- Sys.getenv("projectdir")
 setwd(paste0(projectdir, "/data/exposures/raw/"))
 
 ## Get gene window for LPA
-# GRCh38 coordinates from Ensembl Biomart
-mart <- useEnsembl(
-  biomart = "genes",
-  dataset = "hsapiens_gene_ensembl",
-  version = "115" # Set 2025 version - https://sep2025.archive.ensembl.org
-  )
-
-lpa_coords <- getBM(
-  attributes = c("start_position", "end_position", "hgnc_symbol"),
-  filters = "hgnc_symbol",
-  values = "LPA",
-  mart = mart
+# GRCh38 coordinates from the Ensembl REST API (latest Ensembl release)
+lpa_gene <- jsonlite::fromJSON(
+  "https://rest.ensembl.org/lookup/symbol/homo_sapiens/LPA?content-type=application/json"
 )
+
+lpa_coords <- data.frame(
+  start_position = lpa_gene$start,
+  end_position = lpa_gene$end,
+  hgnc_symbol = lpa_gene$display_name
+)
+
+print(lpa_coords)
 
 ###############################################################################
 # 1) Shi et al. 2024
@@ -273,7 +271,7 @@ lpa_olink_exp_dat <- clump_data(
   plink_bin = plinkbinr::get_plink_exe()
   )
 
-dim(lpa_olink_exp_dat) # 37 SNPs
+dim(lpa_olink_exp_dat) # 35 SNPs
 
 ## Save data
 setwd(paste0(projectdir, "/data/exposures/instruments/"))

@@ -250,7 +250,7 @@ wlm_res <- pmap(args, function(exp, out, adj) {
           clump_kb = 10000,
           clump_r2 = 0.01,
           clump_p = 0.99,
-          bfile = paste0(mrpregdir, "results/UKB_10k/ukb_eur_10k"),
+          bfile = Sys.getenv("refpan"),
           plink_bin = plinkbinr::get_plink_exe()
         ) %>%
         mr(method_list = c("mr_ivw", "mr_wald_ratio"))

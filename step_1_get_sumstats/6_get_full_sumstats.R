@@ -36,7 +36,7 @@ setwd(paste0(projectdir, "/data/exposures/full_sumstats"))
 mart <- useEnsembl(
   biomart = "genes",
   dataset = "hsapiens_gene_ensembl",
-  version = "GRCh37"
+  GRCh = 37
   )
 
 lpa_coords <- getBM(
