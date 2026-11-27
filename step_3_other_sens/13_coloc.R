@@ -133,4 +133,40 @@ dat_harmo <- purrr::map2(
 ## Create plots
 walk(dat_harmo, ~run_assocplot(.))
 
+################################################################################
+# Lowest p-value in the colocalisation region for each APPO
+# Asessing coloc susie feasibility
+
+## One row per APPO: lowest Lp(a) p-value and lowest APPO p-value (with SNP IDs)
+min_p_results <- purrr::map2(
+  dat_harmo,
+  combinations$appo,
+  function(df, appo) {
+    if (is.null(df) || nrow(df) == 0) {
+      return(tibble(
+        appo = appo,
+        n_snps = 0L,
+        min_p_appo = NA_real_,
+        min_p_appo_snp = NA_character_
+      ))
+    }
+
+    tibble(
+      appo = appo,
+      n_snps = nrow(df),
+      min_p_appo = min(df$pval.outcome, na.rm = TRUE),
+      min_p_appo_snp = df$SNP[which.min(df$pval.outcome)]
+    )
+  }
+) %>% list_rbind()
+
+## Save results (same directory as coloc.txt)
+fwrite(
+  min_p_results,
+  "coloc_min_pvalues.txt",
+  sep = "\t",
+  col.names = TRUE,
+  row.names = FALSE
+)
+
 q("no")

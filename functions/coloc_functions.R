@@ -52,8 +52,10 @@ format_coloc <- function(lipid, appo) {
   }
 
   ## Conditionally add more info to dataset2 if the outcome is binary
-  if (out_info$cat[out_info$outcome == appo] == "bin") {
-    df$s <- df$ncase.outcome / (df$ncase.outcome + df$ncontrol.outcome)
+  if (exists("out_info")) {
+    if (out_info$cat[out_info$outcome == appo] == "bin") {
+      df$s <- df$ncase.outcome / (df$ncase.outcome + df$ncontrol.outcome)
+    }
   }
   
   return(df)
@@ -121,7 +123,11 @@ prep_and_run_coloc <- function(lipid, appo) {
   if(is.null(f)) {return(NULL)}
 
   # Determine outcome type
-  outcome_cat <- out_info$cat[out_info$outcome == appo]
+  if ("tissue" %in% colnames(outcome_dat[[appo]])) {
+    outcome_cat <- "cont"
+  } else {
+    outcome_cat <- out_info$cat[out_info$outcome == appo]
+  } 
   
   # Run coloc
 
@@ -155,7 +161,7 @@ prep_and_run_coloc <- function(lipid, appo) {
 ################################################################################
 # Function to create assoc plots
 
-run_assocplot <- function(df) {
+run_assocplot <- function(df, output_subdir = "sensitivity_analyses/assoc_plots") {
 
   ## Gene
   g <- "LPA"
@@ -165,23 +171,27 @@ run_assocplot <- function(df) {
 
   ## Outcome name
   out <- unique(df$outcome)
-  out_name <- out_info$outcome_full[out_info$outcome == out]
+  if (exists("out_info")) {
+    out_name <- out_info$outcome_full[out_info$outcome == out]
+  } else {
+    out_name <- out
+  }
       
-   print(paste("Doing:", g, "-", exp, "-", out))
-	
+  print(paste("Doing:", g, "-", exp, "-", out))
+    
   ## LD matrix (r)
-	
+    
   ### With alleles
   ld <- ld_matrix_local(
 	  variants = df$SNP,
-	  bfile = paste0(Sys.getenv("mrpregdir"), "/data/output/UKB_10k/ukb_eur_10k"),
+	  bfile = Sys.getenv("refpan"),
 	  plink_bin = plinkbinr::get_plink_exe(),
     with_alleles = T
     )
 
   ### Without alleles
   ld_snps <- do.call(rbind, strsplit(rownames(ld), split = "_"))[, 1]
-		
+        
   ## Format LD matrix and summary data
 
   ### Remove SNPs from summary data if not present in LD matrix
@@ -224,7 +234,7 @@ run_assocplot <- function(df) {
     title_center = TRUE
     )
 
-  fname <- paste0(projectdir, "/results/sensitivity_analyses/assoc_plots/stack_assoc_plot_", g, "_X_", exp, "_X_", out, ".png")
+  fname <- paste0(projectdir, "/results/", output_subdir, "/stack_assoc_plot_", g, "_X_", exp, "_X_", out, ".png")
 
   ggsave(filename = fname, plot = p, width = 18, height = 15, units = "cm")
 }

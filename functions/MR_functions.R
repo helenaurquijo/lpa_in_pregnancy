@@ -440,6 +440,53 @@ run_mr <- function(stu, out, gene, dat) {
         ) %>% select(-c("id.exposure", "id.outcome"))
     }
   }
+
+  ## Create scatter plot 
+  if (!is.null(res2) & stu == "main") {
+    tryCatch({
+      # Ensure directory exists
+      plot_dir <- paste0(Sys.getenv("projectdir"), "/results/main_analysis")
+      if (!dir.exists(plot_dir)) {
+        dir.create(plot_dir, recursive = TRUE)
+      }
+      
+      ## plot beta.exposure vs beta.outcome with error bars for se.exposure and se.outcome
+      scatter_plot <- df %>%
+        ggplot2::ggplot(ggplot2::aes(x = beta.exposure, y = beta.outcome)) +
+        ggplot2::geom_segment(
+          ggplot2::aes(
+            x = beta.exposure - 1.96 * se.exposure,
+            xend = beta.exposure + 1.96 * se.exposure,
+            y = beta.outcome,
+            yend = beta.outcome),
+          linewidth = 0.3,
+          color = "black"
+        ) +
+        ggplot2::geom_errorbar(
+          ggplot2::aes(
+            ymin = beta.outcome - 1.96 * se.outcome,
+            ymax = beta.outcome + 1.96 * se.outcome),
+          width = 0,
+          linewidth = 0.3
+        ) +
+        ggplot2::geom_point(size = 2) +
+        ggplot2::geom_abline(slope = res2$b, intercept = 0, color = "red", linewidth = 0.8) +
+        ggplot2::theme_minimal()
+
+      plot_file <- paste0(plot_dir, "/scatter_", gene, "_", out, ".png")
+      ggplot2::ggsave(
+        filename = plot_file,
+        plot = scatter_plot,
+        dpi = 300,
+        width = 6,
+        height = 6
+      )
+      print(paste("Scatter plot saved to:", plot_file))
+    }, error = function(e) {
+      print(paste("Error creating scatter plot:", e$message))
+    })
+  }
+  
   return(res2)
 }
 
