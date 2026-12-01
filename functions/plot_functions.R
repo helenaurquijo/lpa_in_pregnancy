@@ -51,10 +51,10 @@ plot_mr <- function(dat, scaled = FALSE){
   se_col <- if (scaled) "se_scaled" else "se"
   
   if (scaled) {
-    xlab_cont <- "Mean different in trait (95% CI) per 210 nmol/L decrease in lipoprotein(a)"
+    xlab_cont <- "Mean difference in trait (95% CI) per 210 nmol/L decrease in lipoprotein(a)"
     xlab_bin <- "Odds ratio for APPO risk (95% CI) per 210 nmol/L decrease in lipoprotein(a)"
   } else {
-    xlab_cont <- "Mean different in trait (95% CI) per 1 nmol/L decrease in lipoprotein(a)"
+    xlab_cont <- "Mean difference in trait (95% CI) per 1 nmol/L decrease in lipoprotein(a)"
     xlab_bin <- "Odds ratio for APPO risk (95% CI) per 1 nmol/L decrease in lipoprotein(a)"
   }
 
@@ -108,9 +108,9 @@ plot_mr_special <- function(dat, adjustment, scaled = FALSE, xlab_cont = NULL, x
   # Use custom labels if provided, otherwise use defaults
   if (is.null(xlab_cont)) {
     xlab_cont <- if (scaled) {
-      "Mean different in trait (95% CI) per 210 nmol/L decrease in lipoprotein(a)"
+      "Mean difference in trait (95% CI) per 210 nmol/L decrease in lipoprotein(a)"
     } else {
-      "Mean different in trait (95% CI) per 1 nmol/L decrease in lipoprotein(a)"
+      "Mean difference in trait (95% CI) per 1 nmol/L decrease in lipoprotein(a)"
     }
   }
   
